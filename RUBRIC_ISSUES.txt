@@ -1,55 +1,40 @@
 RUBRIC AND DATA ISSUES: OPEN ITEMS AND CURRENT DECISIONS
-Last updated: 2026-11-22
+Last updated: 2026-12-01
+Rubric source: assets/SMI Scholarship Scoring Rubric_V2.xlsx
 
-All rubric numbers live in rubric.py (CRITERIA and SECTIONS). Scoring rules for
-GPT live in SYSTEM_PROMPT in grader.py. Changing a decision below means editing
-one of those two places.
+All rubric numbers and score bands live in rubric.py (CRITERIA, SECTIONS, SCORE_BANDS).
+Scoring rules for GPT live in SYSTEM_PROMPT in grader.py. Changing a decision below
+means editing one of those two places.
 
 
-1. Section maximums disagree between the two workbook tabs
-   - Scoring Rubric tab: Readiness & Commitment max 7, Application Quality max 23, total 100.
-   - Scorer Sheet headers: Readiness & Commitment max 13, Application Quality max 10, total 93.
-   DECISION: Use the Scoring Rubric tab (total 100). Output column headers show these maxes.
-   TO RESOLVE: Fix the Scorer Sheet headers, or tell us which tab is authoritative.
+1. Criterion 4.3 (required acknowledgments) is computed, not judged
+   DECISION: 5 points when all five acknowledgment columns in the export are "Yes",
+   otherwise 0. GPT never scores it.
 
-2. Criterion scales that do not reach their max points
-   - 1.1 Residency verification: worth 7, scale written as 0-3.
-   - 6.1 All required documents submitted: worth 15, scale written as 0-4.
-   - 6.2 Written materials clear and organized: worth 5, scale written as 0-3.
-   DECISION: GPT scores on the written scale; the app rescales proportionally and rounds
-   (e.g. 6.1 score 2 of 4 -> 8 of 15).
-   TO RESOLVE: Rewrite these scales to span the full point range, or change the max points.
+2. Score Band
+   DECISION: Filled in using the thresholds both workbook tabs agree on:
+   85+ Highly Recommended, 70-84 Recommended, 55-69 Borderline, 0-54 Not Recommended.
 
-3. The CSV export lacks data for much of the rubric
-   No fields for: household income / FPL (2.1), dependents (2.2), other financial aid (2.3),
-   first-generation status (5.1), underrepresented group (5.2), job displacement (5.3),
-   supporting documents (6.1), application deadline (6.3), age (part of 1.2).
-   DECISION: When the application has no evidence, the criterion scores 0 and its id is
-   listed in the "No Evidence For (scored 0)" column. Totals therefore run low (about
-   20-40 of 100 on the test application) and are useful for ranking, not as absolute scores.
-   TO RESOLVE: Add these questions to the application form, or merge in another data
-   source (e.g. FAFSA/financial aid export), or drop/reweight these criteria.
+3. Criteria 1.1 and 1.2 have no numeric tiers
+   The rubric says only "partial points for incomplete verification / evidence".
+   DECISION: For 1.1, a Tennessee state plus a Tennessee ZIP counts as verified; either one
+   alone is partial. For 1.2, GPT judges from Registration Status, Current enrollment/status,
+   course, and Anticipated Start Date.
+   TO RESOLVE: Say whether "Planning to enroll" should earn full or partial credit on 1.2.
 
-4. Vague financial claims
-   An essay line like "I have limited income" does not map to an FPL tier.
-   DECISION: Vague claims without figures score 0 on 2.1-2.3 and are flagged; GPT mentions
-   the claim in Notes. Before this rule, the same application scored 0 or 7 on 2.1 across runs.
-   TO RESOLVE: Decide whether a self-reported claim of need should earn partial credit.
-
-5. Criterion 3.1 (state high-demand occupations list)
+4. Criterion 2.1 "workforce demand"
    No list is supplied, so GPT judges from its own knowledge of Tennessee high-demand lists.
    TO RESOLVE: Supply the official TN list so it can be included in the prompt.
 
-6. Score Band thresholds disagree
-   - Scoring Rubric tab bands: 85 / 69 / 53.
-   - Scorer Sheet formulas: 79 / 65 / 51.
-   DECISION: Score Band and Recommendation Priority are left blank per instructions.
-   TO RESOLVE: Pick one set before these columns are filled in.
-
-7. Applicant ID
+5. Applicant ID
    DECISION: Uses the CSV "Registration Number" column.
 
-8. Model and variance
+6. Extra output column
+   DECISION: "No Evidence For (scored 0)" is kept after the Scorer Sheet columns so reviewers
+   can see which criteria the application gave nothing for.
+
+7. Model and variance
    DECISION: openai/gpt-5-mini via OpenRouter, reasoning effort "medium".
-   Five repeat runs on the test application gave totals of 20, 22, 23, 23, 23.
-   Expect a few points of run-to-run noise; treat near-ties as ties.
+   Three repeat runs on the test application gave totals of 66, 71, 72. That spread crosses
+   the 70 band boundary, so treat applications within a few points of a band edge as
+   needing human review.

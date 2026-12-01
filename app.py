@@ -10,7 +10,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from grader import MODEL, OUTPUT_COLUMNS, SECTION_COLUMNS, make_client, parse_applicants, score_applicant
-from rubric import SECTIONS
+from rubric import CRITERIA, SECTIONS
 
 MAX_PARALLEL_REQUESTS = 8
 ASSETS = Path(__file__).parent / "assets"
@@ -39,7 +39,7 @@ def get_secret(name: str) -> str | None:
 
 
 def header(subtitle: str) -> None:
-    st.title("Workforce Development Scholarship Grader")
+    st.title("SMI Scholarship Grader")
     st.html('<div class="gold-rule"></div>')
     st.caption(subtitle)
 
@@ -103,7 +103,8 @@ def sidebar() -> None:
             width="stretch",
         )
         st.caption(
-            f"Each application is scored by `{MODEL}` on all 15 rubric criteria. "
+            f"Each application is scored by `{MODEL}` on all {len(CRITERIA)} rubric criteria. "
+            "Criterion 4.3 (acknowledgments) is scored directly from the form's Yes/No answers. "
             "Criteria with no evidence in the application score 0 and are listed in the last column."
         )
         if st.button("Sign out", icon=":material/logout:", width="stretch"):
@@ -128,12 +129,12 @@ def show_results(results: pd.DataFrame) -> None:
             "Rank",
             "Applicant Name",
             TOTAL_COLUMN,
+            "Score Band",
             *SECTION_COLUMNS.values(),
             "Notes / Comments",
             "No Evidence For (scored 0)",
             *(c for c in OUTPUT_COLUMNS[:4] if c != "Applicant Name"),
-            "Score Band",
-            "Recommendation Priority",
+            "Percentage",
         ],
         column_config={
             "Rank": st.column_config.NumberColumn(width="small", pinned=True),
